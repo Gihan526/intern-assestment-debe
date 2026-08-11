@@ -1,3 +1,5 @@
+/* Light-only theme by design decision: the parent portal ships a single
+   white theme, so there is no dark-scheme variant anywhere in this file. */
 :root {
   --background: #f6f7fb;
   --surface: #ffffff;
@@ -10,21 +12,6 @@
   --success-bg: #e6f4ea;
   --success-fg: #1e6b34;
   --radius: 12px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #10131c;
-    --surface: #1a1f2e;
-    --foreground: #e8ebf4;
-    --muted: #98a1b8;
-    --border: #2c3348;
-    --primary: #7a9bff;
-    --primary-foreground: #10131c;
-    --danger: #ff8f8f;
-    --success-bg: #17331f;
-    --success-fg: #8fd6a4;
-  }
 }
 
 html {
@@ -59,10 +46,10 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+html {
+  /* Forces native form controls (datetime picker, selects, scrollbars) to
+     render light even on devices whose OS preference is dark. */
+  color-scheme: light;
 }
 
 /* ---------- Session list ---------- */
