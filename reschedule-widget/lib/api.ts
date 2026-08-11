@@ -1,17 +1,57 @@
-import type { RescheduleRequest, RescheduleResponse } from "@/shared/types";
+import type {
+  RescheduleRequest,
+  RescheduleResponse,
+  Session,
+} from "@/shared/types";
+import { getMockSessions } from "@/shared/mockSessions";
 
 /**
- * TEMPORARY STUB — UI step only.
+ * Stand-in for fetching the student's sessions from Firestore. The small
+ * delay simulates network latency (and makes the skeleton loading state
+ * visible); `getMockSessions` is evaluated inside the timer callback, i.e.
+ * outside React render.
+ */
+export function fetchSessions(): Promise<Session[]> {
+  return new Promise((resolve) =>
+    setTimeout(() => resolve(getMockSessions()), 400)
+  );
+}
+
+/**
+ * Client wrapper around the `requestReschedule` callable.
  *
- * Stands in for Firebase's `httpsCallable(functions, "requestReschedule")`
- * so the widget can be built and exercised before the callable exists. It
- * simulates network latency and always succeeds; the next commit replaces it
- * with a real call to the local API route that wraps the typed function
- * handler (which performs the actual validation).
+ * In production this would be Firebase's typed callable:
+ *
+ *   const callable = httpsCallable<RescheduleRequest, RescheduleResponse>(
+ *     functions,
+ *     "requestReschedule"
+ *   );
+ *   const { data } = await callable(request);
+ *
+ * For the assessment it POSTs to the local API route that wraps the same
+ * typed handler. Either way the contract is identical: typed request in,
+ * typed `{ success, error? }` envelope out.
  */
 export async function callRequestReschedule(
   request: RescheduleRequest
 ): Promise<RescheduleResponse> {
-  await new Promise((resolve) => setTimeout(resolve, 600)); // fake latency
-  return { success: true, newSlotUtc: request.newSlotUtc };
+  const response = await fetch("/api/requestReschedule", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+  });
+
+  // The handler always answers with the typed envelope — even for validation
+  // failures (HTTP 400) — so we parse it instead of throwing on status codes.
+  const payload = (await response.json().catch(() => null)) as
+    | RescheduleResponse
+    | null;
+
+  if (!payload) {
+    // Only truly malformed/unreachable responses throw; the widget catches
+    // this and shows an error state, so nothing rejects unhandled.
+    throw new Error("The reschedule service returned an unexpected response.");
+  }
+
+  return payload;
 }

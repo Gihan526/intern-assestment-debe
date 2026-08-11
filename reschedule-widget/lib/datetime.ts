@@ -39,6 +39,19 @@ export function formatUtc(utcIso: string): string {
 }
 
 /**
+ * Format a Date as the value of a `<input type="datetime-local">` in the
+ * parent's LOCAL timezone (the input shows wall-clock time, no timezone).
+ * Used to compute the earliest selectable slot ("now + 2h lead time").
+ */
+export function toLocalInputValue(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
+  );
+}
+
+/**
  * Convert the value of a `<input type="datetime-local">` to a UTC ISO string.
  *
  * WHY this direction matters: `datetime-local` holds a wall-clock value with

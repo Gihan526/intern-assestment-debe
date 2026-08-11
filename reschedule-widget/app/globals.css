@@ -205,6 +205,11 @@ a {
   color: var(--muted);
 }
 
+.field-hint {
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+
 .field input,
 .field select {
   font: inherit;

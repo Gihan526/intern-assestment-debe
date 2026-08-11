@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getMockSessions } from "@/shared/mockSessions";
 import type { Session } from "@/shared/types";
-import { callRequestReschedule } from "@/lib/api";
+import { callRequestReschedule, fetchSessions } from "@/lib/api";
 import { SessionCard } from "./SessionCard";
 import { RescheduleForm } from "./RescheduleForm";
 import type { RescheduleFormValues } from "./RescheduleForm";
@@ -11,25 +10,42 @@ import type { RescheduleFormValues } from "./RescheduleForm";
 /** The widget shows only the next 3 UPCOMING sessions. */
 const UPCOMING_COUNT = 3;
 
+/** Sessions plus the instant they were fetched — see the note below. */
+interface SessionData {
+  sessions: Session[];
+  fetchedAt: number;
+}
+
 /**
  * Parent-facing widget: lists the student's next 3 upcoming sessions and lets
  * the parent request a reschedule for any of them.
  *
- * This is a client component. Session data currently comes from a static mock
- * (`getMockSessions`) — in the real portal it would be fetched from Firestore
- * for the signed-in parent's student.
+ * This is a client component. Session data currently comes from a mocked
+ * fetch (`fetchSessions`) — in the real portal it would read Firestore for
+ * the signed-in parent's student.
  */
 export function RescheduleWidget() {
   // `null` = still loading (renders the skeleton below).
-  const [sessions, setSessions] = useState<Session[] | null>(null);
+  const [data, setData] = useState<SessionData | null>(null);
   const [openFormId, setOpenFormId] = useState<string | null>(null);
+  // Captured in the click handler (not during render): "now" at the moment
+  // the form was opened. The form uses it to pin the earliest selectable
+  // slot; submission re-validates against the real current time.
+  const [formOpenedAt, setFormOpenedAt] = useState<number>(0);
   const [submittingId, setSubmittingId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    // Stand-in for the Firestore fetch.
-    setSessions(getMockSessions());
+    let cancelled = false;
+    fetchSessions().then((sessions) => {
+      if (!cancelled) {
+        setData({ sessions, fetchedAt: Date.now() });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function handleSubmit(sessionId: string, values: RescheduleFormValues) {
@@ -43,13 +59,18 @@ export function RescheduleWidget() {
         return;
       }
       // Reflect the pending reschedule in the list.
-      setSessions(
+      setData(
         (previous) =>
-          previous?.map((session) =>
-            session.id === sessionId
-              ? { ...session, status: "reschedule_requested" as const }
-              : session
-          ) ?? previous
+          previous
+            ? {
+                ...previous,
+                sessions: previous.sessions.map((session) =>
+                  session.id === sessionId
+                    ? { ...session, status: "reschedule_requested" as const }
+                    : session
+                ),
+              }
+            : previous
       );
       setOpenFormId(null);
       setNotice("Reschedule request sent — we'll confirm the new time soon.");
@@ -61,7 +82,7 @@ export function RescheduleWidget() {
     }
   }
 
-  if (sessions === null) {
+  if (data === null) {
     return (
       <div className="session-list" aria-busy="true" aria-label="Loading sessions">
         {[0, 1, 2].map((index) => (
@@ -71,9 +92,11 @@ export function RescheduleWidget() {
     );
   }
 
-  // Only future sessions, soonest first, capped at 3.
-  const upcoming = sessions
-    .filter((session) => new Date(session.datetimeUtc).getTime() > Date.now())
+  // Only future sessions, soonest first, capped at 3. "Future" is judged
+  // against the fetch instant (stable during render) — good enough for a
+  // session list; the reschedule function does the authoritative time checks.
+  const upcoming = data.sessions
+    .filter((session) => new Date(session.datetimeUtc).getTime() > data.fetchedAt)
     .sort((a, b) => a.datetimeUtc.localeCompare(b.datetimeUtc))
     .slice(0, UPCOMING_COUNT);
 
@@ -94,12 +117,14 @@ export function RescheduleWidget() {
               onRequestReschedule={() => {
                 setFormError(null);
                 setNotice(null);
+                setFormOpenedAt(Date.now());
                 setOpenFormId(session.id);
               }}
             />
             {openFormId === session.id ? (
               <RescheduleForm
                 session={session}
+                openedAt={formOpenedAt}
                 submitting={submittingId === session.id}
                 error={formError}
                 onCancel={() => setOpenFormId(null)}
