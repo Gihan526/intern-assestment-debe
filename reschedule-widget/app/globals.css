@@ -136,6 +136,11 @@ a {
   border-color: transparent;
 }
 
+.status-reschedule_requested {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
 /* ---------- Buttons ---------- */
 
 .btn-primary,
@@ -147,11 +152,23 @@ a {
   padding: 8px 14px;
   cursor: pointer;
   border: 1px solid transparent;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.05s ease;
 }
 
 .btn-primary {
   background: var(--primary);
   color: var(--primary-foreground);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .btn-primary:disabled {
@@ -165,6 +182,11 @@ a {
   color: var(--foreground);
 }
 
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 .btn-secondary:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -173,6 +195,17 @@ a {
 .btn-ghost {
   background: transparent;
   color: var(--muted);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  color: var(--foreground);
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-ghost:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* ---------- Reschedule form ---------- */
@@ -220,6 +253,13 @@ a {
   padding: 9px 10px;
 }
 
+.field input:focus-visible,
+.field select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
 .form-actions {
   display: flex;
   gap: 10px;
@@ -256,5 +296,25 @@ a {
 @keyframes shimmer {
   to {
     background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-card.skeleton {
+    animation: none;
+  }
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 560px) {
+  .session-card {
+    flex-direction: column;
+  }
+
+  .session-card-side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 }
