@@ -10,11 +10,11 @@
 
 ### 1. GitHub profile
 
-`TODO: paste your GitHub profile link, e.g. https://github.com/gihanariyasena`
+https://github.com/Gihan526
 
 ### 2. Repository A — UMAP from scratch (Python)
 
-- **Repo link:** `TODO: paste repo link`
+- **Repo link:** https://github.com/Gihan526/umap-algorithm-from-scratch
 - **What problem it solves (in my own words):**
   UMAP is one of the standard tools for visualising high-dimensional data — model
   embeddings, feature vectors, single-cell data — but most people (myself
@@ -26,52 +26,54 @@
   between the high- and low-dimensional graph weights. The goal was
   understanding and experimentation, not replacing `umap-learn`.
 - **What I specifically built:**
-  This was a solo project — everything in the repo is mine: the k-NN graph
-  construction, the fuzzy simplicial set / edge-membership computation, the
-  SGD optimiser with negative sampling for the low-dimensional embedding, and
-  the experimentation scripts/notebooks I used to compare my output against
-  reference UMAP results. `[EDIT: adjust to match what's actually in the repo —
-  e.g. mention specific experiments or plots if you have them]`
+  Solo project — the whole notebook is mine. On the Wholesale Customers dataset
+  (440 samples, 6 spend categories) I implemented the UMAP pipeline step by
+  step: standardisation, the k-NN graph (k=15) from a pairwise Euclidean
+  distance matrix, per-point ρ estimates and the binary search for each σ so
+  the membership strengths sum to log₂(k), the fuzzy simplicial set via
+  additive-complement symmetrisation, a PCA-based initialisation (~72%
+  variance retained), and the low-dimensional optimisation with a generalised
+  Cauchy kernel and a full-pair cross-entropy loss, training for 200 epochs
+  and exporting the final 2D projection.
 - **One design decision I'd make differently today, and why:**
-  `[EDIT: pick the true one — suggestions based on common versions of this
-  project, do NOT submit one that isn't true for yours:]`
-  - I reached for a working implementation first and only vectorised with NumPy
-    later; I'd structure it vectorised from the start because the pure-Python
-    k-NN step is painfully slow on anything but toy data, and the rewrite
-    touched code that already had behaviour I had to re-verify.
-  - I didn't write automated tests comparing my output against a reference
-    implementation; regression-checking against known outputs would have made
-    every subsequent experiment trustworthy instead of eyeballed.
+  I computed the *full* pairwise distance matrix and used *all* negative pairs
+  in the loss instead of negative sampling. That keeps the whole thing simple
+  enough to reason about — which was the point of the project — but it's
+  O(n²) in memory and time, so the implementation only works on small datasets
+  like this one. Today I'd add negative sampling (as real UMAP does) so the
+  same code could actually scale, because the current version can't survive a
+  dataset much bigger than a few thousand points.
 
 ### 3. Repository B — Terminal chat app (Bun + OpenTUI + TanStack Router + Socket.IO)
 
-- **Repo link:** `TODO: paste repo link`
+- **Repo link:** https://github.com/Gihan526/shell-chat
 - **What problem it solves (in my own words):**
-  A real-time chat application that runs entirely in the terminal. Part of it
-  is a practical tool — chat without leaving the CLI — and part of it was an
-  experiment in how far browser-era architecture can be pushed outside the
-  browser: OpenTUI provides the component-based rendering in the terminal,
-  TanStack Router handles navigation between views, and Socket.IO carries the
-  real-time messaging. I wanted to see how those abstractions hold up when the
-  "DOM" is a terminal grid.
+  A real-time chat application that runs entirely in the terminal — messaging
+  without leaving the CLI. It was also an experiment in how far browser-era
+  architecture can be pushed outside the browser: OpenTUI provides
+  component-based rendering in the terminal, TanStack Router handles
+  navigation between views, and Socket.IO carries the real-time messaging. I
+  wanted to see how those abstractions hold up when the "DOM" is a terminal
+  grid.
 - **What I specifically built:**
-  Solo project — I built the whole thing: the terminal UI components and
-  layout with OpenTUI, the view routing with TanStack Router, the Socket.IO
-  client wiring for sending/receiving messages in real time, and the message
-  state handling that ties them together.
-  `[EDIT: adjust if any part wasn't yours, and name concrete features —
-  e.g. rooms, typing indicators, reconnection handling — if you built them]`
+  Solo project — I built the whole thing, structured as a Bun workspace
+  monorepo with separate `client` and `server` packages: the server with
+  Socket.IO for real-time message delivery, the OpenTUI terminal interface
+  (landing/dashboard view and direct-message view), the TanStack Router setup
+  for navigating between them, and the runner scripts that start one or both
+  sides. `[EDIT: add any concrete features I forgot — e.g. presence,
+  reconnection handling — if you built them]`
 - **One design decision I'd make differently today, and why:**
-  `[EDIT: pick the true one — suggestions, do NOT submit one that isn't true:]`
+  `[EDIT: pick the one that's actually true for your code:]`
   - I coupled the Socket.IO handling directly to the UI state updates; I'd put
     a transport/service layer in between, because reconnects and missed events
-    became awkward to reason about once the socket logic lived inside
-    components.
-  - Message history lives only in memory; I'd add at least local persistence
-    (or fetch history from the server on join), because losing the scrollback
-    every time the app restarts makes it hard to take seriously as a real tool.
+    are awkward to reason about when the socket logic lives inside the views.
+  - Message history lives only in memory; I'd fetch history from the server on
+    join (or persist locally), because losing all scrollback on every restart
+    makes it hard to use as a real tool.
 
-> Note on commit history: both repos above have genuine, unsquashed history.
+> Note on commit history: both repos above are personal projects with genuine,
+> unsquashed history, and I can walk through every commit in the interview.
 > In *this* assessment repo, the Part 3 widget was also committed incrementally
 > (scaffold → UI → validation → polish) — see `git log` in this repo.
 
