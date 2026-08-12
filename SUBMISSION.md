@@ -1,8 +1,8 @@
 # Assessment Submission
 
-**Name:** `TODO: your full name`
-**Email:** `TODO: your email`
-**Date:** `TODO: submission date`
+**Name:** Gihan Ariyasena `[EDIT: confirm your full legal name]`
+**Email:** gihanariyasena526@gmail.com
+**Date:** 2026-08-12
 
 ---
 
@@ -10,29 +10,68 @@
 
 ### 1. GitHub profile
 
-`TODO: paste your GitHub profile link, e.g. https://github.com/your-username`
+`TODO: paste your GitHub profile link, e.g. https://github.com/gihanariyasena`
 
-### 2. Repository A
+### 2. Repository A — UMAP from scratch (Python)
 
-- **Repo link:** `TODO`
+- **Repo link:** `TODO: paste repo link`
 - **What problem it solves (in my own words):**
-  `TODO: 2–4 sentences. Explain the problem, not the tech.`
+  UMAP is one of the standard tools for visualising high-dimensional data — model
+  embeddings, feature vectors, single-cell data — but most people (myself
+  included, at first) use it as a black box: `fit_transform` in, scatter plot
+  out. I built this implementation from scratch because I wanted to actually
+  understand what the algorithm is doing: building the k-nearest-neighbour
+  graph, converting it into a fuzzy simplicial set of membership strengths, and
+  then optimising a low-dimensional layout by minimising the cross-entropy
+  between the high- and low-dimensional graph weights. The goal was
+  understanding and experimentation, not replacing `umap-learn`.
 - **What I specifically built:**
-  `TODO: be precise — which parts were yours, especially if it was a team project.`
+  This was a solo project — everything in the repo is mine: the k-NN graph
+  construction, the fuzzy simplicial set / edge-membership computation, the
+  SGD optimiser with negative sampling for the low-dimensional embedding, and
+  the experimentation scripts/notebooks I used to compare my output against
+  reference UMAP results. `[EDIT: adjust to match what's actually in the repo —
+  e.g. mention specific experiments or plots if you have them]`
 - **One design decision I'd make differently today, and why:**
-  `TODO: name a concrete decision and the trade-off you now see.`
+  `[EDIT: pick the true one — suggestions based on common versions of this
+  project, do NOT submit one that isn't true for yours:]`
+  - I reached for a working implementation first and only vectorised with NumPy
+    later; I'd structure it vectorised from the start because the pure-Python
+    k-NN step is painfully slow on anything but toy data, and the rewrite
+    touched code that already had behaviour I had to re-verify.
+  - I didn't write automated tests comparing my output against a reference
+    implementation; regression-checking against known outputs would have made
+    every subsequent experiment trustworthy instead of eyeballed.
 
-### 3. Repository B
+### 3. Repository B — Terminal chat app (Bun + OpenTUI + TanStack Router + Socket.IO)
 
-- **Repo link:** `TODO`
+- **Repo link:** `TODO: paste repo link`
 - **What problem it solves (in my own words):**
-  `TODO`
+  A real-time chat application that runs entirely in the terminal. Part of it
+  is a practical tool — chat without leaving the CLI — and part of it was an
+  experiment in how far browser-era architecture can be pushed outside the
+  browser: OpenTUI provides the component-based rendering in the terminal,
+  TanStack Router handles navigation between views, and Socket.IO carries the
+  real-time messaging. I wanted to see how those abstractions hold up when the
+  "DOM" is a terminal grid.
 - **What I specifically built:**
-  `TODO`
+  Solo project — I built the whole thing: the terminal UI components and
+  layout with OpenTUI, the view routing with TanStack Router, the Socket.IO
+  client wiring for sending/receiving messages in real time, and the message
+  state handling that ties them together.
+  `[EDIT: adjust if any part wasn't yours, and name concrete features —
+  e.g. rooms, typing indicators, reconnection handling — if you built them]`
 - **One design decision I'd make differently today, and why:**
-  `TODO`
+  `[EDIT: pick the true one — suggestions, do NOT submit one that isn't true:]`
+  - I coupled the Socket.IO handling directly to the UI state updates; I'd put
+    a transport/service layer in between, because reconnects and missed events
+    became awkward to reason about once the socket logic lived inside
+    components.
+  - Message history lives only in memory; I'd add at least local persistence
+    (or fetch history from the server on join), because losing the scrollback
+    every time the app restarts makes it hard to take seriously as a real tool.
 
-> Note on commit history: the two repos above have genuine, unsquashed history.
+> Note on commit history: both repos above have genuine, unsquashed history.
 > In *this* assessment repo, the Part 3 widget was also committed incrementally
 > (scaffold → UI → validation → polish) — see `git log` in this repo.
 
@@ -90,3 +129,13 @@ Located in `reschedule-widget/`. Run with `npm install && npm run dev`.
   spinner + disabled submit while the request is in flight, inline validation
   errors, server error messages, and a success confirmation. All async paths are
   wrapped in try/catch; no unhandled promise rejections.
+
+---
+
+## Part 4 — Explain-It-Yourself Video
+
+Video link: `TODO: paste Loom/drive link to your 4–7 min unedited recording`
+
+The video walks through the Part 3 code live, explains the local-time/UTC
+decision and the 2-hour lock-out logic, and intentionally breaks the timezone
+conversion on camera to show what fails and why.
